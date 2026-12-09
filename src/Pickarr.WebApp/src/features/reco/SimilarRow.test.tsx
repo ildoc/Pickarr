@@ -91,7 +91,12 @@ describe('SimilarRow', () => {
     await user.click(show)
     expect(await screen.findByText('Similar titles')).toBeTruthy()
     await waitFor(() => expect(fetchSimilarTitles).toHaveBeenCalledWith(10, 1))
-    await user.click(screen.getByRole('button', { name: /Sibling Title/i }))
+    expect(screen.getByRole('link', { name: /Sibling Title/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Love' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Like' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Dislike' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Not interested' })).toBeTruthy()
+    await user.click(screen.getByRole('link', { name: /Sibling Title/i }))
     expect(screen.getByTestId('loc').textContent).toBe('/catalog?title=99&source=1')
   })
 

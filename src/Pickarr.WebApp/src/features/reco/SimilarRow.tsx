@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { fetchSimilarTitles } from '../../api/recommendations'
 import { fetchSettings } from '../../api/settings'
+import { TitleCard } from '../catalog/TitleCard'
 
 type SimilarProps = {
   titleId: number
@@ -18,9 +18,6 @@ export function SimilarRow(props: SimilarProps) {
 
 function SimilarRequest({ titleId, sourceId }: SimilarProps) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const [params] = useSearchParams()
   const [requested, setRequested] = useState(false)
 
   const similar = useQuery({
@@ -56,11 +53,7 @@ function SimilarRequest({ titleId, sourceId }: SimilarProps) {
     return <p role="status" className="px-6 pb-6 pt-4 text-sm text-[var(--muted)]">{t('reco.similarEmpty')}</p>
   }
 
-  const openTitle = (id: number) => {
-    const next = new URLSearchParams(params)
-    next.set('title', String(id))
-    navigate({ pathname, search: next.toString() })
-  }
+  const showPlaces = similar.data.items.some((item) => item.places && item.places.length > 0)
 
   return (
     <section className="space-y-3 border-t border-white/10 px-6 pb-6 pt-4">
@@ -70,27 +63,7 @@ function SimilarRequest({ titleId, sourceId }: SimilarProps) {
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
         {similar.data.items.map((item) => (
           <li key={item.id}>
-            <button
-              type="button"
-              onClick={() => openTitle(item.id)}
-              className="w-full text-left"
-            >
-              {item.posterUrl ? (
-                <img
-                  src={item.posterUrl}
-                  alt=""
-                  className="aspect-[2/3] w-full rounded-md object-cover"
-                />
-              ) : (
-                <div className="aspect-[2/3] w-full rounded-md bg-white/5" />
-              )}
-              <p className="mt-1 line-clamp-2 text-xs leading-snug">{item.name}</p>
-              {item.places && item.places.length > 0 && (
-                <p className="mt-0.5 text-[10px] text-[var(--muted)]">
-                  {item.places.map((p) => `${p.providerName} ${p.countryCode}`).join(' · ')}
-                </p>
-              )}
-            </button>
+            <TitleCard title={item} showPlaces={showPlaces} />
           </li>
         ))}
       </ul>
