@@ -282,8 +282,9 @@ jobs:
             VERSION=${{ steps.version.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max,ignore-error=true
-          provenance: true
-          sbom: true
+          # Attestations show up on GHCR as a second "unknown/unknown" OS/Arch entry.
+          provenance: false
+          sbom: false
 
   release:
     name: Release
